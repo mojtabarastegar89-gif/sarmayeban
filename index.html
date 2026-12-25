@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b2d">
+<title>سرمایه‌بان | دستیار تحلیل بازار</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e31;--panel2:#17263d;--line:#263750;--text:#edf3fb;--muted:#9aabc1;--teal:#31c6ad;--gold:#e7b85b;--red:#e77b7b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101b2d 55%,#0b1725);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+.wrap{max-width:1180px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#36d2b5,#168b86);display:grid;place-items:center;color:#06231f;font-weight:900;font-size:23px}.brand h1{font-size:21px;margin:0}.brand p{margin:0;color:var(--muted);font-size:12px}.pill{border:1px solid #496078;color:#c7d7e8;border-radius:99px;padding:7px 12px;font-size:12px}
+.hero{background:linear-gradient(120deg,#18334a,#13243a 60%,#183b43);border:1px solid #2b5060;border-radius:24px;padding:26px;margin-bottom:20px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:#32c5ad12;left:-50px;top:-80px}.eyebrow{color:#70dfc9;font-size:12px;font-weight:bold}.hero h2{font-size:25px;margin:7px 0}.hero p{color:#bdcad8;max-width:680px;margin:0 0 16px}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:10px 16px;font:inherit;font-size:13px;cursor:pointer;background:var(--teal);color:#06251f;font-weight:bold}.btn.secondary{background:#263b53;color:#e8f1fa;border:1px solid #3c526b}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:24px;margin-top:4px}.stat span{font-size:11px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1.5fr .8fr;gap:16px}.panel h3{margin:0 0 12px;font-size:16px}.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.filters input,.filters select{background:#0d1828;color:var(--text);border:1px solid #344962;border-radius:10px;padding:10px;font:inherit;font-size:12px;min-width:120px}.filters input{flex:1}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:right;color:var(--muted);font-weight:normal;padding:10px 7px;border-bottom:1px solid var(--line)}td{padding:12px 7px;border-bottom:1px solid #203149}tr:last-child td{border-bottom:0}.symbol{font-weight:bold}.sub{display:block;color:var(--muted);font-size:10px}.score{color:#70dfc9;font-weight:bold}.risk{padding:3px 8px;border-radius:20px;font-size:10px;white-space:nowrap}.low{background:#164a43;color:#81e4ce}.med{background:#514326;color:#f0d18a}.high{background:#542d36;color:#f2a5a5}.view{background:#263b53;border:1px solid #415a75;color:#eaf3fb;border-radius:8px;padding:5px 9px;cursor:pointer;font:inherit;font-size:10px}
+.note{font-size:11px;color:var(--muted);border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.empty{padding:30px;text-align:center;color:var(--muted);display:none}.sidebox{background:#0d1929;border:1px solid #2b4059;border-radius:14px;padding:14px;margin-bottom:12px}.sidebox strong{display:block;margin-bottom:5px}.sidebox p{margin:0;color:var(--muted);font-size:12px}.status{display:inline-flex;align-items:center;gap:7px;color:#8ce0cd;font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:#38c9a9}
+.footer{text-align:center;color:#71849c;font-size:11px;margin:24px 0 8px}
+.modal{position:fixed;inset:0;background:#020812c9;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.open{display:flex}.dialog{width:min(520px,100%);background:#142238;border:1px solid #3b526e;border-radius:20px;padding:22px;box-shadow:0 20px 70px #0009}.dialog-head{display:flex;justify-content:space-between;align-items:center}.close{background:transparent;color:#fff;border:0;font-size:24px;cursor:pointer}.dialog p{color:#c1cede;font-size:13px}.warning{background:#493923;border:1px solid #80633b;color:#f3d9a8;border-radius:12px;padding:11px;font-size:11px;margin-top:14px}
+@media(max-width:800px){.wrap{padding:15px}.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero h2{font-size:21px}.top{align-items:flex-start}.pill{display:none}table{min-width:570px}.tablewrap{overflow:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">س</div><div><h1>سرمایه‌بان</h1><p>دستیار هوشمند بررسی بازار سرمایه</p></div></div>
+ <div class="pill">نسخه نمایشی · بدون اتصال به بازار زنده</div>
+</header>
+<section class="hero">
+ <div class="eyebrow">تصمیم آگاهانه، نه سیگنال کور</div>
+ <h2>قبل از تصمیم، ریسک را ببین.</h2>
+ <p>سرمایه‌بان برای غربال‌گری و بررسی سهام طراحی شده است؛ دلایل، ریسک‌ها و کیفیت داده را کنار هم نشان می‌دهد و در صورت نبود شرایط معتبر، هیچ فرصتی معرفی نمی‌کند.</p>
+ <div class="actions"><button class="btn" onclick="document.getElementById('market').scrollIntoView({behavior:'smooth'})">مشاهده فهرست بررسی</button><button class="btn secondary" onclick="showRules()">قواعد ایمنی سرمایه‌بان</button></div>
+</section>
+<section class="stats">
+ <div class="stat"><small>فرصت‌های قابل بررسی</small><strong id="count">۳</strong><span>داده نمونه و غیرواقعی</span></div>
+ <div class="stat"><small>ریسک بالا</small><strong>۱</strong><span>در نمونه نمایشی</span></div>
+ <div class="stat"><small>فیلترهای اجباری</small><strong>۷</strong><span>برای جلوگیری از معرفی نامعتبر</span></div>
+ <div class="stat"><small>وضعیت داده</small><strong style="font-size:17px;color:var(--gold)">آزمایشی</strong><span>اتصال زنده فعال نیست</span></div>
+</section>
+<div class="layout">
+ <section class="panel" id="market">
+  <h3>فهرست نمادهای قابل بررسی</h3>
+  <div class="filters">
+   <input id="search" placeholder="جست‌وجوی نماد یا نام شرکت..." oninput="render()">
+   <select id="risk" onchange="render()"><option value="all">همه سطوح ریسک</option><option value="low">پایین‌تر</option><option value="med">متوسط</option><option value="high">بالا</option></select>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>نماد</th><th>امتیاز بررسی</th><th>ریسک</th><th>وضعیت</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="empty" id="empty">موردی با این فیلتر پیدا نشد.</div>
+  <div class="note">امتیازها صرفاً نمایشی‌اند و احتمال سود یا توصیه خرید را نشان نمی‌دهند.</div>
+ </section>
+ <aside class="panel">
+  <h3>راهنمای سریع</h3>
+  <div class="sidebox"><strong><span class="status"><i class="dot"></i> اصل اول</span></strong><p>هیچ سهمی بدون داده معتبر، نقدشوندگی کافی و بررسی ریسک معرفی نمی‌شود.</p></div>
+  <div class="sidebox"><strong>سه سطح ریسک</strong><p>پایین‌تر یعنی ریسک نسبی کمتر، نه بی‌ریسک. ریسک متوسط و بالا نیازمند بررسی دقیق‌تر است.</p></div>
+  <div class="sidebox"><strong>وقتی داده کافی نیست</strong><p>سرمایه‌بان باید صریحاً اعلام کند که فرصت قابل بررسی شناسایی نشده است.</p></div>
+  <div class="sidebox"><strong>منابع موردنیاز در نسخه واقعی</strong><p>داده معاملات، اطلاعیه‌های کدال، اطلاعات ناشر و اخبار معتبر با مجوز استفاده.</p></div>
+ </aside>
+</div>
+<div class="footer">سرمایه‌بان · نمونه اولیه رابط کاربری · این نسخه به داده زنده بورس متصل نیست.</div>
+</div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="dialog"><div class="dialog-head"><h3 id="mtitle">جزئیات</h3><button class="close" onclick="closeModal()">×</button></div><div id="mbody"></div><div class="warning">این اطلاعات ساختگی و صرفاً برای نمایش رابط کاربری است. مبنای تصمیم یا معامله قرار ندهید.</div></div></div>
+<script>
+const data=[
+ {s:'نمونه‌الف',n:'شرکت نمونه توسعه',score:82,r:'low',label:'پایین‌تر',state:'قابل بررسی',why:'در این نمونه فرضی، نقدشوندگی و کیفیت داده مناسب در نظر گرفته شده است.',risks:'ریسک صنعت، تغییر شرایط بازار و احتمال افت قیمت.'},
+ {s:'نمونه‌ب',n:'شرکت نمونه فناوری',score:68,r:'med',label:'متوسط',state:'نیازمند بررسی',why:'امتیاز میانی در مدل نمایشی؛ بررسی صورت‌های مالی و اطلاعیه‌ها ضروری است.',risks:'نوسان قیمت، ارزش‌گذاری و تغییرات سودآوری.'},
+ {s:'نمونه‌ج',n:'شرکت نمونه انرژی',score:41,r:'high',label:'بالا',state:'احتیاط',why:'در نمونه فرضی، چند عامل ریسک نیازمند بررسی بیشتر است.',risks:'نقدشوندگی، نوسان و حساسیت به شرایط صنعت.'}
+];
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+function render(){let q=document.getElementById('search').value.trim().toLowerCase(),r=document.getElementById('risk').value;let a=data.filter(x=>(r==='all'||x.r===r)&&(!q||(x.s+x.n).toLowerCase().includes(q)));document.getElementById('rows').innerHTML=a.map((x)=>`<tr><td><span class="symbol">${x.s}</span><span class="sub">${x.n}</span></td><td class="score">${fa(x.score)} از ۱۰۰</td><td><span class="risk ${x.r}">${x.label}</span></td><td>${x.state}</td><td><button class="view" onclick="detail('${x.s}')">جزئیات</button></td></tr>`).join('');document.getElementById('empty').style.display=a.length?'none':'block';}
+function detail(s){let x=data.find(y=>y.s===s);document.getElementById('mtitle').textContent=x.s+' · '+x.n;document.getElementById('mbody').innerHTML=`<p><b>امتیاز کیفیت بررسی:</b> ${fa(x.score)} از ۱۰۰</p><p><b>سطح ریسک:</b> ${x.label}</p><p><b>وضعیت:</b> ${x.state}</p><p><b>دلیل نمایش:</b> ${x.why}</p><p><b>ریسک‌های قابل توجه:</b> ${x.risks}</p><p><b>زمان و منبع داده:</b> داده آزمایشی؛ زمان و منبع واقعی ثبت نشده است.</p>`;document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function showRules(){document.getElementById('mtitle').textContent='قواعد ایمنی سرمایه‌بان';document.getElementById('mbody').innerHTML='<p>۱. داده قدیمی یا ناقص: توقف معرفی.</p><p>۲. نماد متوقف یا کم‌معامله: حذف از فهرست.</p><p>۳. رویداد منفی مهم یا ابهام مالی: توقف بررسی تا روشن شدن وضعیت.</p><p>۴. امتیاز بالا نمی‌تواند فیلترهای اجباری را دور بزند.</p><p>۵. سابقه همه بررسی‌ها، حتی موارد ناموفق، باید حفظ شود.</p><p>۶. هیچ سودی تضمین نمی‌شود و هیچ دستور خریدوفروش خودکاری صادر نمی‌شود.</p>';document.getElementById('modal').classList.add('open')}
+render();
+</script>
+</body></html>
