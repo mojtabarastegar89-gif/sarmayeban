@@ -1,7 +1,6 @@
 /*
- * ارتباط آزمایشی سرمایه‌بان با سرور
- * این فایل فقط وضعیت اتصال API را بررسی می‌کند.
- * هیچ داده آزمایشی سهام را تغییر نمی‌دهد.
+ * ماژول ارتباط با سرور سرمایه‌بان
+ * بررسی اتصال سرور بدون دریافت داده معاملاتی
  */
 
 window.SARMAYEBAN_API = {
@@ -10,13 +9,7 @@ window.SARMAYEBAN_API = {
   async checkConnection() {
     try {
       const response = await fetch(
-        `${this.baseUrl}/api/v1/status`,
-        {
-          method: "GET",
-          headers: {
-            "Accept": "application/json"
-          }
-        }
+        `${this.baseUrl}/api/v1/status`
       );
 
       if (!response.ok) {
@@ -36,5 +29,31 @@ window.SARMAYEBAN_API = {
         error: error.message
       };
     }
+  },
+
+  async updateStatus() {
+    const element = document.getElementById("apiStatus");
+
+    if (!element) return;
+
+    element.textContent = "در حال بررسی سرور...";
+    element.className = "api-status";
+
+    const result = await this.checkConnection();
+
+    if (result.connected) {
+      element.textContent =
+        "سرور متصل است؛ داده زنده بورس هنوز متصل نیست.";
+
+      element.className = "api-status connected";
+
+    } else {
+      element.textContent =
+        "اتصال به سرور برقرار نشد.";
+
+      element.className = "api-status disconnected";
+    }
   }
 };
+
+window.SARMAYEBAN_API.updateStatus();
