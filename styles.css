@@ -50,3 +50,21 @@ tr:last-child td{border-bottom:0}
 .dialog p{color:#c1cede;font-size:13px}
 .warning{background:#493923;border:1px solid #80633b;color:#f3d9a8;border-radius:12px;padding:11px;font-size:11px;margin-top:14px}
 @media(max-width:800px){.wrap{padding:15px}.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero h2{font-size:21px}.top{align-items:flex-start}.pill{display:none}table{min-width:570px}.tablewrap{overflow:auto}}
+.api-status {
+  margin-top: 9px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 11px;
+  background: #263b53;
+  color: #c7d7e8;
+}
+
+.api-status.connected {
+  background: #164a43;
+  color: #81e4ce;
+}
+
+.api-status.disconnected {
+  background: #542d36;
+  color: #f2a5a5;
+}
