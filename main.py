@@ -266,6 +266,8 @@ async def market_provider_test():
 @app.get("/api/v1/market/connection-diagnostic")
 async def market_connection_diagnostic():
     targets = [
+        ("control_example", "https://example.com/"),
+        ("control_cloudflare", "https://www.cloudflare.com/"),
         ("tsetmc_main", "https://www.tsetmc.com/"),
         ("tsetmc_legacy", TSETMC_MARKET_WATCH_URL),
         ("tsetmc_cdn", "https://cdn.tsetmc.com/api/ClosingPrice/GetMarketWatch"),
