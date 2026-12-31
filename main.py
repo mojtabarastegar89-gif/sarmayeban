@@ -5,12 +5,12 @@ Sarmayeban API - مرحله اول زیرساخت
 """
 from datetime import datetime, timezone
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.cors import CORSMiddleware\nfrom fastapi import HTTPException\nimport httpx\n\nfrom market_data import fetch_market_watch
 
 app = FastAPI(
     title="Sarmayeban API",
     description="زیرساخت آزمایشی API سرمایه‌بان؛ هنوز به داده زنده بورس متصل نیست.",
-    version="0.1.0",
+    version="0.2.0",
 )
 
 # بعداً دامنه GitHub Pages سرمایه‌بان را اینجا محدود می‌کنیم.
@@ -48,3 +48,25 @@ def api_status():
         "signals": "disabled",
         "as_of": datetime.now(timezone.utc).isoformat()
     }
+
+
+@app.get("/api/v1/market/watch")
+async def market_watch():
+    """دریافت فهرست بازار از منبع عمومی TSETMC؛ بدون تولید داده یا سیگنال ساختگی."""
+    try:
+        result = await fetch_market_watch()
+    except httpx.HTTPStatusError as error:
+        raise HTTPException(
+            status_code=502,
+            detail=f"منبع TSETMC پاسخ HTTP {error.response.status_code} داد؛ داده زنده تأیید نشد."
+        ) from error
+    except (httpx.RequestError, ValueError) as error:
+        raise HTTPException(
+            status_code=502,
+            detail="دریافت یا خواندن پاسخ TSETMC ناموفق بود؛ داده زنده تأیید نشد."
+        ) from error
+
+    if result["status"] == "no_data":
+        raise HTTPException(status_code=503, detail=result)
+
+    return result
