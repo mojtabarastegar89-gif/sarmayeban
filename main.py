@@ -179,3 +179,82 @@ async def market_watch(limit: int = Query(default=100, ge=1, le=500)):
         )
     except ValueError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
+
+
+# آزمون موقت منبع جایگزین؛ مسیر اصلی market/watch را تغییر نمی‌دهد.
+@app.get("/api/v1/market/provider-test")
+async def market_provider_test():
+    url = "https://cdn.tsetmc.com/api/ClosingPrice/GetMarketWatch"
+    params = {
+        "market": "0",
+        "industrialGroup": "",
+        "showTraded": "false",
+        "withBestLimits": "false",
+        "hEven": "0",
+        "RefID": "0",
+        **{f"paperTypes[{i}]": str(i + 1) for i in range(9)},
+    }
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36"
+        ),
+        "Accept": "application/json, text/plain, */*",
+        "Origin": "https://www.tsetmc.com",
+        "Referer": "https://www.tsetmc.com/",
+    }
+    try:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(20.0, connect=8.0),
+            follow_redirects=True,
+            headers=headers,
+        ) as client:
+            response = await client.get(url, params=params)
+            content_type = response.headers.get("content-type", "")
+            response.raise_for_status()
+            try:
+                payload = response.json()
+            except ValueError:
+                raise HTTPException(
+                    status_code=502,
+                    detail={
+                        "message": "CDN پاسخ JSON معتبر نداد.",
+                        "content_type": content_type,
+                        "body_start": response.text[:200],
+                    },
+                )
+        rows = payload.get("marketwatch") if isinstance(payload, dict) else None
+        if not isinstance(rows, list):
+            raise HTTPException(
+                status_code=502,
+                detail={
+                    "message": "ساختار پاسخ CDN مطابق انتظار نیست.",
+                    "root_type": type(payload).__name__,
+                    "root_keys": list(payload.keys())[:20] if isinstance(payload, dict) else [],
+                },
+            )
+        sample = rows[0] if rows and isinstance(rows[0], dict) else {}
+        sample_fields = (
+            "insCode", "insID", "lva", "lvc", "pdv", "pcl",
+            "py", "qtj", "qtc", "ztt", "hEven", "dEven",
+        )
+        return {
+            "status": "responded" if rows else "empty",
+            "source": "TSETMC Public CDN",
+            "http_status": response.status_code,
+            "content_type": content_type,
+            "count_available": len(rows),
+            "sample": {key: sample.get(key) for key in sample_fields if key in sample},
+            "sample_keys": list(sample.keys())[:60],
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "note": "این مسیر صرفاً برای آزمون منبع است و هنوز داده‌ای به سایت متصل نمی‌کند.",
+        }
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="منبع CDN در مهلت تعیین‌شده پاسخ نداد.")
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"منبع CDN پاسخ ناموفق داد: HTTP {exc.response.status_code}",
+        )
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="اتصال به منبع CDN برقرار نشد.")
