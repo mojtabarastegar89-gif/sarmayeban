@@ -46,15 +46,15 @@ def _extract_rows(payload: Any) -> list[dict[str, Any]]:
 
 def _normalize(row: dict[str, Any]) -> dict[str, Any]:
     return {
-        "symbol": _pick(row, "lVal18AFC", "lVal18", "symbol", "Symbol"),
-        "company": _pick(row, "lVal30", "company", "Company"),
+        "symbol": _pick(row, "lva", "lVal18AFC", "lVal18", "symbol", "Symbol"),
+        "company": _pick(row, "lvc", "lVal30", "company", "Company"),
         "instrument_code": _pick(row, "insCode", "InsCode"),
         "last_price": _to_number(_pick(row, "pDrCotVal", "pl", "lastPrice", "last")),
         "closing_price": _to_number(_pick(row, "pClosing", "pc", "closingPrice", "close")),
         "yesterday_price": _to_number(_pick(row, "priceYesterday", "py", "yesterdayPrice")),
         "first_price": _to_number(_pick(row, "pf", "firstPrice", "open")),
-        "low_price": _to_number(_pick(row, "priceMin", "pmin", "low")),
-        "high_price": _to_number(_pick(row, "priceMax", "pmax", "high")),
+        "low_price": _to_number(_pick(row, "pmn", "priceMin", "pmin", "low")),
+        "high_price": _to_number(_pick(row, "pmx", "priceMax", "pmax", "high")),
         "volume": _to_number(_pick(row, "qTotTran5J", "tvol", "volume")),
         "trade_value": _to_number(_pick(row, "qTotCap", "tval", "value")),
         "trade_count": _to_number(_pick(row, "zTotTran", "tno", "tradeCount")),
