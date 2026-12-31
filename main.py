@@ -1,16 +1,18 @@
 """
-Sarmayeban API - مرحله اول زیرساخت
-این سرویس فعلاً فقط سلامت سرویس و وضعیت اتصال داده را گزارش می‌کند.
-هیچ داده بازار یا سیگنال ساختگی تولید نمی‌کند.
+Sarmayeban API
+زیرساخت و دریافت آزمایشی داده بازار از دیده‌بان TSETMC.
+هیچ داده ساختگی یا سیگنال خریدوفروش تولید نمی‌شود.
 """
 from datetime import datetime, timezone
-from fastapi import FastAPI
+
+import httpx
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title="Sarmayeban API",
-    description="زیرساخت آزمایشی API سرمایه‌بان؛ هنوز به داده زنده بورس متصل نیست.",
-    version="0.1.0",
+    description="API سرمایه‌بان برای وضعیت سرویس و دریافت داده بازار.",
+    version="0.2.0",
 )
 
 # بعداً دامنه GitHub Pages سرمایه‌بان را اینجا محدود می‌کنیم.
@@ -23,13 +25,84 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+TSETMC_MARKET_WATCH_URL = (
+    "https://old.tsetmc.com/tsev2/data/MarketWatchInit.aspx?h=0&r=0"
+)
+
+
+def _as_int(value):
+    try:
+        return int(value) if value not in ("", None) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _parse_market_watch(payload: str):
+    parts = payload.strip().split("@")
+    if len(parts) != 5:
+        raise ValueError("ساختار پاسخ دیده‌بان بازار معتبر نیست.")
+
+    _, market_state, price_rows, _best_limits, ref_id = parts
+    instruments = []
+
+    for row in price_rows.split(";"):
+        if not row.strip():
+            continue
+        fields = row.split(",")
+        if len(fields) < 23:
+            continue
+
+        symbol = fields[2].strip()
+        if not symbol:
+            continue
+
+        last_price = _as_int(fields[7])
+        closing_price = _as_int(fields[6])
+        previous_close = _as_int(fields[13])
+        change = (
+            closing_price - previous_close
+            if closing_price is not None and previous_close is not None
+            else None
+        )
+        change_percent = (
+            round((change / previous_close) * 100, 2)
+            if change is not None and previous_close not in (None, 0)
+            else None
+        )
+
+        instruments.append({
+            "ins_code": fields[0].strip(),
+            "isin": fields[1].strip(),
+            "symbol": symbol,
+            "name": fields[3].strip(),
+            "last_trade_time": fields[4].strip(),
+            "first_price": _as_int(fields[5]),
+            "closing_price": closing_price,
+            "last_price": last_price,
+            "trade_count": _as_int(fields[8]),
+            "volume": _as_int(fields[9]),
+            "trade_value": _as_int(fields[10]),
+            "low_price": _as_int(fields[11]),
+            "high_price": _as_int(fields[12]),
+            "previous_close": previous_close,
+            "price_change": change,
+            "price_change_percent": change_percent,
+        })
+
+    if not instruments:
+        raise ValueError("منبع پاسخ داد، اما هیچ نماد معتبری در دیده‌بان پیدا نشد.")
+
+    return instruments, market_state.strip(), ref_id.strip()
+
+
 @app.get("/")
 def root():
     return {
         "service": "sarmayeban-api",
         "status": "running",
-        "message": "زیرساخت API سرمایه‌بان فعال است؛ داده زنده هنوز متصل نشده است."
+        "message": "زیرساخت API سرمایه‌بان فعال است."
     }
+
 
 @app.get("/health")
 def health():
@@ -38,13 +111,71 @@ def health():
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
 
+
 @app.get("/api/v1/status")
 def api_status():
     return {
         "project": "سرمایه‌بان",
         "api_version": "v1",
-        "market_data": "not_connected",
-        "market_data_message": "منبع داده معتبر هنوز پیکربندی نشده است.",
+        "market_data": "provider_test_pending",
+        "market_data_message": "برای بررسی دریافت داده، مسیر market/watch را فراخوانی کنید.",
         "signals": "disabled",
         "as_of": datetime.now(timezone.utc).isoformat()
     }
+
+
+@app.get("/api/v1/market/watch")
+async def market_watch(limit: int = Query(default=100, ge=1, le=500)):
+    """دریافت آخرین snapshot دیده‌بان بازار؛ بدون تولید داده جایگزین."""
+    try:
+        timeout = httpx.Timeout(15.0, connect=8.0)
+        async with httpx.AsyncClient(
+            timeout=timeout,
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 Chrome/120.0 Safari/537.36"
+                ),
+                "Referer": "https://www.tsetmc.com/",
+                "Accept": "*/*",
+            },
+            follow_redirects=True,
+        ) as client:
+            response = await client.get(TSETMC_MARKET_WATCH_URL)
+            response.raise_for_status()
+            response.encoding = "utf-8"
+            payload = response.text
+
+        instruments, market_state, ref_id = _parse_market_watch(payload)
+        return {
+            "status": "connected",
+            "source": "TSETMC MarketWatch",
+            "source_url": TSETMC_MARKET_WATCH_URL,
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "count_returned": min(len(instruments), limit),
+            "count_available": len(instruments),
+            "market_state_raw": market_state,
+            "ref_id": ref_id,
+            "note": (
+                "زمان دریافت ثبت شده است؛ هنگام بسته بودن بازار، "
+                "این پاسخ آخرین snapshot موجود است و الزاماً معامله جاری نیست."
+            ),
+            "instruments": instruments[:limit],
+        }
+    except httpx.TimeoutException:
+        raise HTTPException(
+            status_code=504,
+            detail="منبع TSETMC در مهلت تعیین‌شده پاسخ نداد؛ داده‌ای نمایش داده نشد."
+        )
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"منبع TSETMC پاسخ ناموفق داد: HTTP {exc.response.status_code}"
+        )
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=502,
+            detail="اتصال به منبع TSETMC برقرار نشد؛ داده‌ای نمایش داده نشد."
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
