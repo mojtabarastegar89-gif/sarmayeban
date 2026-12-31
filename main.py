@@ -5,7 +5,11 @@ Sarmayeban API - مرحله اول زیرساخت
 """
 from datetime import datetime, timezone
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware\nfrom fastapi import HTTPException\nimport httpx\n\nfrom market_data import fetch_market_watch
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi import HTTPException
+import httpx
+
+from market_data import fetch_market_watch
 
 app = FastAPI(
     title="Sarmayeban API",
