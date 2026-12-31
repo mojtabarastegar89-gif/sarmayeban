@@ -41,15 +41,19 @@ window.SARMAYEBAN_API = {
 
     const result = await this.checkConnection();
 
+    const badge = document.getElementById("connectionBadge");
+
     if (result.connected) {
       element.textContent =
         "سرور متصل است؛ داده زنده بورس هنوز متصل نیست.";
+      if (badge) badge.textContent = "سرور متصل · داده زنده بورس متصل نیست";
 
       element.className = "api-status connected";
 
     } else {
       element.textContent =
         "اتصال به سرور برقرار نشد.";
+      if (badge) badge.textContent = "سرور در دسترس نیست";
 
       element.className = "api-status disconnected";
     }
