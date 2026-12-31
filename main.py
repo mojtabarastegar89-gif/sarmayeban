@@ -4,6 +4,7 @@ Sarmayeban API
 هیچ داده ساختگی یا سیگنال خریدوفروش تولید نمی‌شود.
 """
 from datetime import datetime, timezone
+import time
 
 import httpx
 from fastapi import FastAPI, HTTPException, Query
@@ -258,3 +259,58 @@ async def market_provider_test():
         )
     except httpx.HTTPError:
         raise HTTPException(status_code=502, detail="اتصال به منبع CDN برقرار نشد.")
+
+
+# مسیر تشخیصی موقت برای بررسی دسترسی خروجی Render به میزبان‌های TSETMC.
+# پس از پایان عیب‌یابی این مسیر باید حذف یا محدود شود.
+@app.get("/api/v1/market/connection-diagnostic")
+async def market_connection_diagnostic():
+    targets = [
+        ("tsetmc_main", "https://www.tsetmc.com/"),
+        ("tsetmc_legacy", TSETMC_MARKET_WATCH_URL),
+        ("tsetmc_cdn", "https://cdn.tsetmc.com/api/ClosingPrice/GetMarketWatch"),
+    ]
+    results = []
+    timeout = httpx.Timeout(7.0, connect=5.0)
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36",
+        "Accept": "application/json, text/plain, */*",
+        "Referer": "https://www.tsetmc.com/",
+    }
+    async with httpx.AsyncClient(
+        timeout=timeout,
+        follow_redirects=True,
+        headers=headers,
+    ) as client:
+        for name, url in targets:
+            started = time.monotonic()
+            item = {"target": name, "url": url}
+            try:
+                response = await client.get(url)
+                item.update({
+                    "ok": response.is_success,
+                    "http_status": response.status_code,
+                    "content_type": response.headers.get("content-type", ""),
+                    "elapsed_ms": round((time.monotonic() - started) * 1000),
+                    "body_preview": response.text[:160],
+                })
+            except httpx.TimeoutException as exc:
+                item.update({
+                    "ok": False,
+                    "error_type": type(exc).__name__,
+                    "elapsed_ms": round((time.monotonic() - started) * 1000),
+                })
+            except httpx.HTTPError as exc:
+                item.update({
+                    "ok": False,
+                    "error_type": type(exc).__name__,
+                    "error": str(exc)[:200],
+                    "elapsed_ms": round((time.monotonic() - started) * 1000),
+                })
+            results.append(item)
+    return {
+        "status": "diagnostic_complete",
+        "tested_at": datetime.now(timezone.utc).isoformat(),
+        "results": results,
+        "warning": "این مسیر فقط برای عیب‌یابی موقت است و داده بازار یا سیگنال تولید نمی‌کند.",
+    }
