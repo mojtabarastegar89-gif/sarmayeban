@@ -271,6 +271,10 @@ async def market_connection_diagnostic():
         ("tsetmc_main", "https://www.tsetmc.com/"),
         ("tsetmc_legacy", TSETMC_MARKET_WATCH_URL),
         ("tsetmc_cdn", "https://cdn.tsetmc.com/api/ClosingPrice/GetMarketWatch"),
+        ("tse_gateway_home", "https://webgw.tse.ir/"),
+        ("tse_gateway_marketwatch", "https://webgw.tse.ir/InstrumentProvider/api/v1/MarketWatch/MarketWatchCash/fa"),
+        ("brsapi_home", "https://brsapi.ir/"),
+        ("brsapi_api_host", "https://api.brsapi.ir/"),
     ]
     results = []
     timeout = httpx.Timeout(7.0, connect=5.0)
