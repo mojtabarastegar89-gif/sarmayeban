@@ -277,7 +277,7 @@ async def brsapi_market_test(limit: int = Query(default=5, ge=1, le=20)):
         async with httpx.AsyncClient(
             timeout=httpx.Timeout(20.0, connect=8.0),
             follow_redirects=True,
-            headers={"User-Agent": "Sarmayeban/0.2", "Accept": "application/json"},
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36", "Accept": "application/json"},
         ) as client:
             response = await client.get(url, params={"key": api_key, "type": 1})
             response.raise_for_status()
