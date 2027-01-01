@@ -265,7 +265,8 @@ async def market_provider_test():
 # آزمون کنترل‌شده BrsApi؛ کلید فقط از متغیر محرمانه Render خوانده می‌شود.
 @app.get("/api/v1/market/brsapi-test")
 async def brsapi_market_test(limit: int = Query(default=5, ge=1, le=20)):
-    api_key = os.getenv("TSETMC_API_KEY")
+    # حذف فاصله‌های ناخواسته ابتدا/انتها؛ خود کلید و علائم داخلی آن دست‌نخورده می‌مانند.
+    api_key = (os.getenv("TSETMC_API_KEY") or "").strip()
     if not api_key:
         raise HTTPException(
             status_code=503,
