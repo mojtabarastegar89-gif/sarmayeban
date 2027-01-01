@@ -317,12 +317,33 @@ async def brsapi_market_test(limit: int = Query(default=5, ge=1, le=20)):
     except httpx.TimeoutException:
         raise HTTPException(status_code=504, detail="BrsApi در مهلت تعیین‌شده پاسخ نداد.")
     except httpx.HTTPStatusError as exc:
+        # گزارش عیب‌یابی بدون افشای کلید؛ بعضی پاسخ‌های ارائه‌دهنده خود کلید را بازتاب می‌دهند.
+        upstream_body = exc.response.text[:1200]
+        if api_key:
+            upstream_body = upstream_body.replace(api_key, "[REDACTED]")
+        return {
+            "status": "provider_error",
+            "provider_http_status": exc.response.status_code,
+            "provider_message": upstream_body,
+            "diagnostic": {
+                "key_configured": True,
+                "key_length": len(api_key),
+                "contains_ampersand": "&" in api_key,
+                "contains_equals": "=" in api_key,
+                "leading_or_trailing_whitespace_removed": True,
+                "request_parameter_names": ["key", "type"],
+                "type": 1,
+            },
+            "note": "کلید واقعی در این پاسخ نمایش داده نمی‌شود.",
+        }
+    except httpx.HTTPError as exc:
         raise HTTPException(
             status_code=502,
-            detail=f"BrsApi پاسخ ناموفق داد: HTTP {exc.response.status_code}",
+            detail={
+                "message": "ارتباط با BrsApi برقرار نشد.",
+                "error_type": type(exc).__name__,
+            },
         )
-    except httpx.HTTPError:
-        raise HTTPException(status_code=502, detail="ارتباط با BrsApi برقرار نشد.")
     except ValueError:
         raise HTTPException(status_code=502, detail="پاسخ BrsApi قالب JSON معتبر ندارد.")
 
