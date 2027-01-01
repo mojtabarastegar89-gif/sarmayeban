@@ -5,6 +5,7 @@ Sarmayeban API
 """
 from datetime import datetime, timezone
 import time
+import os
 
 import httpx
 from fastapi import FastAPI, HTTPException, Query
@@ -259,6 +260,70 @@ async def market_provider_test():
         )
     except httpx.HTTPError:
         raise HTTPException(status_code=502, detail="اتصال به منبع CDN برقرار نشد.")
+
+
+# آزمون کنترل‌شده BrsApi؛ کلید فقط از متغیر محرمانه Render خوانده می‌شود.
+@app.get("/api/v1/market/brsapi-test")
+async def brsapi_market_test(limit: int = Query(default=5, ge=1, le=20)):
+    api_key = os.getenv("TSETMC_API_KEY")
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="متغیر محرمانه TSETMC_API_KEY در سرور تنظیم نشده است."
+        )
+
+    url = "https://api.brsapi.ir/Tsetmc/AllSymbols.php"
+    try:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(20.0, connect=8.0),
+            follow_redirects=True,
+            headers={"User-Agent": "Sarmayeban/0.2", "Accept": "application/json"},
+        ) as client:
+            response = await client.get(url, params={"key": api_key, "type": 1})
+            response.raise_for_status()
+            payload = response.json()
+
+        if not isinstance(payload, list):
+            raise HTTPException(
+                status_code=502,
+                detail={
+                    "message": "ساختار پاسخ BrsApi آرایه نیست.",
+                    "response_type": type(payload).__name__,
+                    "response_keys": list(payload.keys())[:20] if isinstance(payload, dict) else [],
+                },
+            )
+
+        sample_fields = (
+            "l18", "l30", "c", "cs", "tno", "tvol", "tval",
+            "pmin", "pmax", "pl", "pc", "pf", "py", "eps", "pe",
+            "time", "flow",
+        )
+        samples = [
+            {key: row.get(key) for key in sample_fields if key in row}
+            for row in payload[:limit]
+            if isinstance(row, dict)
+        ]
+        return {
+            "status": "connected" if payload else "empty",
+            "source": "BrsApi TSETMC AllSymbols",
+            "http_status": response.status_code,
+            "count_available": len(payload),
+            "count_sampled": len(samples),
+            "sample": samples,
+            "fetched_at": datetime.now(timezone.utc).isoformat(),
+            "note": "این فقط آزمون دریافت است؛ هنوز داده به رابط سایت متصل نشده است.",
+        }
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="BrsApi در مهلت تعیین‌شده پاسخ نداد.")
+    except httpx.HTTPStatusError as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"BrsApi پاسخ ناموفق داد: HTTP {exc.response.status_code}",
+        )
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="ارتباط با BrsApi برقرار نشد.")
+    except ValueError:
+        raise HTTPException(status_code=502, detail="پاسخ BrsApi قالب JSON معتبر ندارد.")
 
 
 # مسیر تشخیصی موقت برای بررسی دسترسی خروجی Render به میزبان‌های TSETMC.
